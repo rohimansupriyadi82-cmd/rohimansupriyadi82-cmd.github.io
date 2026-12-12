@@ -205,6 +205,20 @@ dialog h2{font-family:var(--serif);font-size:1.5rem;letter-spacing:.05em}
 #obrol a.mini em{font-style:normal;font-size:.75rem;background:#07306f;color:#ffd24a;border-radius:20px;padding:1px 9px}
 @media (max-width:899px){#bar{border-radius:0;margin-top:0}.bawah{padding-bottom:0!important}#kaki{background:#06347a}body::before{opacity:.35}}
 @media (prefers-reduced-motion:reduce){body::before,#tanya,#pembuka img,.card.aktif .dot{animation:none}}
+/* ===== TEMA MUSIMAN & BAGIKAN ===== */
+#pita{position:fixed;top:0;left:0;right:0;height:6px;z-index:30;pointer-events:none;background:var(--pita)}
+#hias{position:fixed;inset:0;z-index:3;pointer-events:none}
+.musim{margin:6px auto 0;max-width:100%;text-align:center;font-family:var(--serif);font-weight:700;font-size:1.05rem;letter-spacing:.04em;color:#fff;border:1px solid var(--aksen);border-radius:30px;padding:3px 18px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent)}
+body.tema-musim #bar{border-color:var(--aksen);box-shadow:0 8px 30px rgba(0,10,40,.35),0 0 22px var(--aksen)}
+#pembuka .ucap{font-family:var(--serif);font-size:1.15rem;font-weight:700;color:#fff;max-width:86vw;animation:besar .8s .3s backwards}
+.bagi{position:absolute;z-index:2;left:8px;bottom:8px;width:28px;height:28px;padding:0;border-radius:50%;background:rgba(255,255,255,.92);color:#5c6b94;box-shadow:0 2px 6px rgba(10,50,120,.25);display:grid;place-items:center;transition:.2s}
+.bagi svg{width:60%;height:60%}
+.bagi:hover,.bagi:focus-visible{background:#ffc933;color:#07306f}
+#desk .bagi{left:.6cqw;bottom:.6cqw;width:1.55cqw;height:1.55cqw}
+.opsi-bagi{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.opsi-bagi button{margin:0!important;width:100%;text-align:left}
+.opsi-bagi button.wa{background:#1fa855}
+#info .tautan{word-break:break-all;font-size:.8rem;opacity:.75}
 </style>
 </head>
 <body>
@@ -2956,6 +2970,82 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
   $$('.bawah,#kaki,.stat-baris').forEach(el => { el.classList.add('rv'); io.observe(el); });
   $('#thn').textContent = new Date().getFullYear();
   document.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && e.target.closest('.card a,button')) navigator.vibrate && navigator.vibrate(12); });
+})();
+</script>
+
+<script>
+(function () {
+  // ===== Tema musiman =====
+  const TEMA = {
+    guru: { aksen: '#ffd24a', pita: 'linear-gradient(90deg,#ffd24a,#fff2b0,#ffd24a)', hias: ['📖', '⭐', '✏️'], teks: '📚 Selamat Hari Guru Nasional. Terima kasih, Bapak/Ibu Guru, pelita yang tak pernah padam.' },
+    hardiknas: { aksen: '#4aa8ff', pita: 'linear-gradient(90deg,#1a73e8,#ffd24a,#1a73e8)', hias: ['💡', '⭐', '📚'], teks: '💡 Selamat Hari Pendidikan Nasional. Tut Wuri Handayani.' },
+    agustus: { aksen: '#ff5a5f', pita: 'linear-gradient(#e3242b 50%,#fff 50%)', hias: ['#e3242b', '#ffffff'], teks: '🇮🇩 Dirgahayu Republik Indonesia ke-' + (new Date().getFullYear() - 1945) + '. Merdeka!' },
+    ramadan: { aksen: '#2fcf94', pita: 'linear-gradient(90deg,#0f8a5f,#ffd24a,#0f8a5f)', hias: ['✨', '🌙', '⭐'], teks: '🌙 Marhaban ya Ramadan. Selamat menunaikan ibadah puasa, semoga berkah.' },
+    idulfitri: { aksen: '#2fcf94', pita: 'linear-gradient(90deg,#0f8a5f,#ffd24a,#0f8a5f)', hias: ['✨', '🌙', '⭐'], teks: '🌙 Selamat Hari Raya Idulfitri. Mohon maaf lahir dan batin.' }
+  };
+  function musim() {
+    const u = new URLSearchParams(location.search).get('tema');   // contoh: ?tema=agustus untuk pratinjau
+    if (u) return TEMA[u] ? u : null;
+    try {
+      const z = { timeZone: 'Asia/Jakarta' };
+      const [th, bl, tg] = new Intl.DateTimeFormat('en-CA', z).format(new Date()).split('-').map(Number);
+      if (bl === 11 && tg >= 24 && tg <= 26) return 'guru';       // 25 Nov
+      if (bl === 5 && tg <= 3) return 'hardiknas';                // 2 Mei
+      if (bl === 8 && tg >= 10 && tg <= 18) return 'agustus';     // 17 Agustus
+      const h = {}; new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { ...z, month: 'numeric', day: 'numeric' }).formatToParts(new Date()).forEach(p => h[p.type] = +p.value);
+      if (h.month === 9) return 'ramadan';
+      if (h.month === 10 && h.day <= 3) return 'idulfitri';
+    } catch (e) {}
+    return null;
+  }
+  const kunci = musim(), T = TEMA[kunci];
+  if (T) {
+    document.body.classList.add('tema-musim');
+    document.body.style.setProperty('--aksen', T.aksen); document.body.style.setProperty('--pita', T.pita);
+    const pita = document.createElement('div'); pita.id = 'pita'; document.body.append(pita);
+    const c = document.createElement('div'); c.className = 'musim'; c.textContent = T.teks; $('.stat-baris').before(c);
+    const u = document.createElement('small'); u.className = 'ucap'; u.textContent = T.teks; $('#pembuka i').before(u);
+    // hiasan jatuh perlahan
+    if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
+      const k = document.createElement('canvas'); k.id = 'hias'; document.body.append(k);
+      const g = k.getContext('2d'), n = innerWidth < 900 ? 10 : 18;
+      const ukur = () => { k.width = innerWidth; k.height = innerHeight; }; ukur(); addEventListener('resize', ukur);
+      const P = Array.from({ length: n }, () => ({ x: Math.random(), y: Math.random(), s: 12 + Math.random() * 10, v: .00007 + Math.random() * .00008, r: Math.random() * 6, vr: (Math.random() - .5) * .02, f: T.hias[Math.floor(Math.random() * T.hias.length)] }));
+      (function loop() {
+        g.clearRect(0, 0, k.width, k.height); g.globalAlpha = .55; g.textBaseline = 'middle'; g.textAlign = 'center';
+        for (const p of P) {
+          p.y += p.v * 16; p.r += p.vr; if (p.y > 1.05) { p.y = -.05; p.x = Math.random(); }
+          g.save(); g.translate(p.x * k.width + Math.sin(p.y * 9 + p.r) * 14, p.y * k.height); g.rotate(p.r);
+          if (p.f[0] === '#') { g.fillStyle = p.f; g.fillRect(-p.s / 3, -p.s / 5, p.s * .66, p.s * .4); } else { g.font = p.s + 'px serif'; g.fillText(p.f, 0, 0); }
+          g.restore();
+        }
+        requestAnimationFrame(loop);
+      })();
+    }
+  }
+
+  // ===== Bagikan aplikasi =====
+  const IKON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
+  const portal = location.protocol.startsWith('http') ? location.origin + location.pathname.replace(/index\.html$/, '') : '';
+  function salin(t) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+    return new Promise((ok, gagal) => { const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = 0; document.body.append(a); a.select();
+      try { document.execCommand('copy') ? ok() : gagal(); } catch (e) { gagal(); } a.remove(); });
+  }
+  function bagikan(nama, url) {
+    const teks = 'Aplikasi ' + nama + ':\n' + url + (portal ? '\n\nDaftar aplikasi lengkap di Portal Aplikasi Digital:\n' + portal : '');
+    dialog('Bagikan Aplikasi', '<b></b><div class="tautan"></div><div class="opsi-bagi"><button type="button" class="sl">📋 Salin tautan</button><button type="button" class="wa">💬 Kirim ke WhatsApp</button></div>');
+    $('#info div b').textContent = nama; $('#info .tautan').textContent = url;
+    if (navigator.share) { const b = document.createElement('button'); b.type = 'button'; b.textContent = '↗ Bagikan lewat aplikasi lain'; b.onclick = () => navigator.share({ title: nama, text: teks }).catch(() => {}); $('#info .opsi-bagi').append(b); }
+    $('#info .sl').onclick = e => { const t = e.target; salin(url).then(() => t.textContent = '✓ Tautan disalin', () => t.textContent = 'Gagal menyalin, salin manual di atas'); };
+    $('#info .wa').onclick = () => open('https://wa.me/?text=' + encodeURIComponent(teks), '_blank', 'noopener');
+  }
+  $$('.card').forEach(c => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'bagi'; b.innerHTML = IKON;
+    b.title = b.ariaLabel = 'Bagikan ' + c.dataset.id;
+    b.onclick = () => bagikan(c.dataset.id, c.querySelector('a').href);
+    c.append(b);
+  });
 })();
 </script>
 
