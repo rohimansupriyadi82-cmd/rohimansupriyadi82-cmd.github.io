@@ -1,12 +1,11 @@
 {
-  "name": "Portal Aplikasi Digital",
-  "short_name": "Portal RS",
+  "name": "Portal Aplikasi Digital - Rohiman Supriyadi",
+  "short_name": "Portal Digital",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#07306f",
+  "background_color": "#06347a",
   "theme_color": "#07306f",
-  "lang": "id",
   "icons": [
     {
       "src": "icon-192.png",

@@ -1,12 +1,16 @@
-// Hanya menyimpan file portal; aplikasi lain di alamat yang sama tidak disentuh
-const NAMA = 'portal-rs-v1';
-const FILE = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'].map(f => new URL(f, self.location).href);
-self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(NAMA).then(c => c.addAll(FILE))); });
+// Selalu ambil versi terbaru dari internet; salinan tersimpan hanya dipakai saat offline
+const NAMA = 'portal-rs-v10';
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', e => e.waitUntil(
+  caches.keys().then(k => Promise.all(k.filter(n => n !== NAMA && n.startsWith('portal')).map(n => caches.delete(n)))).then(() => clients.claim())
+));
 self.addEventListener('fetch', e => {
-  const url = e.request.url.split('?')[0];
-  if (e.request.method !== 'GET' || !FILE.includes(url)) return;
-  e.respondWith(fetch(e.request).then(r => {
-    if (r.ok) { const s = r.clone(); caches.open(NAMA).then(c => c.put(url, s)); }
+  const u = new URL(e.request.url);
+  // hanya berkas portal ini, bukan aplikasi lain di alamat yang sama
+  const milik = ['', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'].map(f => new URL(f, self.registration.scope).pathname);
+  if (e.request.method !== 'GET' || u.origin !== location.origin || !milik.includes(u.pathname)) return;
+  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(r => {
+    if (r.ok) { const s = r.clone(); caches.open(NAMA).then(c => c.put(e.request, s)); }
     return r;
-  }).catch(() => caches.match(url)));
+  }).catch(() => caches.match(e.request, { ignoreSearch: true })));
 });
