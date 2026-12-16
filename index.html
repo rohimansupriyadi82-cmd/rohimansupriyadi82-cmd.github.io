@@ -4247,5 +4247,19 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 })();
 </script>
 
+<style>#info-isi[hidden]{display:none}#info-tombol[aria-expanded=true]{outline:2px solid #ffc933}@media (max-width:899px){#qr{grid-column:auto}}</style>
+<script>
+/* Panel info (statistik, Untuk Anda, rekomendasi, agenda) dilipat ke satu tombol */
+(function () {
+  var sb = document.querySelector('.stat-baris'), sisi = document.querySelector('.sisi.kanan');
+  if (!sb || !sisi) return;
+  var isi = document.createElement('div'); isi.id = 'info-isi'; isi.hidden = true; sb.before(isi);
+  [sb, document.getElementById('untuk'), document.getElementById('misi')].forEach(function (el) { if (el) isi.appendChild(el); });
+  var b = document.createElement('button'); b.type = 'button'; b.id = 'info-tombol'; b.className = 'bar-btn';
+  b.textContent = '📢 Info'; b.title = 'Info dan Agenda'; b.setAttribute('aria-controls', 'info-isi'); b.setAttribute('aria-expanded', 'false');
+  b.onclick = function () { isi.hidden = !isi.hidden; b.setAttribute('aria-expanded', String(!isi.hidden)); };
+  sisi.prepend(b);
+})();
+</script>
 </body>
 </html>
