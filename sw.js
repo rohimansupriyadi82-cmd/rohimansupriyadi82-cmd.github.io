@@ -1,5 +1,5 @@
 // Selalu ambil versi terbaru dari internet; salinan tersimpan hanya dipakai saat offline
-const NAMA = 'portal-rs-v12';
+const NAMA = 'portal-rs-v13';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(k => Promise.all(k.filter(n => n !== NAMA && n.startsWith('portal')).map(n => caches.delete(n)))).then(() => clients.claim())
